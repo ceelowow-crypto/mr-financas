@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>M & R Finanças</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='28' font-size='28'>💰</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Fraunces:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-deep: #06090f;
+  --bg-base: #0c1118;
+  --bg-card: #121a26;
+  --bg-elevated: #1a2332;
+  --border: #1e2d3d;
+  --text-primary: #e8edf3;
+  --text-secondary: #7a8ba0;
+  --text-muted: #4a5b6e;
+  --accent: #2dd4a0;
+  --accent-dim: #1a7a5e;
+  --blue: #5b9cf6;
+  --purple: #a78bfa;
+  --red: #f47272;
+  --amber: #f5b041;
+  --radius: 14px;
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body {
+  font-family:'DM Sans',sans-serif;
+  background:var(--bg-deep);
+  color:var(--text-primary);
+  min-height:100vh;
+  min-height:100dvh;
+  overflow-x:hidden;
+}
+.app { max-width:480px; margin:0 auto; padding:16px 16px 120px; }
+
+/* Header */
+.header { text-align:center; padding:10px 0 18px; }
+.header h1 {
+  font-family:'Fraunces',serif; font-size:24px; font-weight:900;
+  background:linear-gradient(135deg,#2dd4a0,#5b9cf6);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+.header .sub { font-size:12px; color:var(--text-muted); margin-top:2px; }
+
+/* Balance Hero */
+.balance-hero {
+  background:linear-gradient(145deg, #0d2818, #0c1118 70%);
+  border:1px solid #16402a;
+  border-radius:18px; padding:22px; text-align:center;
+  margin-bottom:14px; position:relative; overflow:hidden;
+}
+.balance-hero::before {
+  content:''; position:absolute; top:-40px; right:-40px;
+  width:120px; height:120px; border-radius:50%;
+  background:radial-gradient(circle, rgba(45,212,160,.12), transparent 70%);
+}
+.balance-hero .bl-label { font-size:12px; color:#5a9; font-weight:600; letter-spacing:1px; text-transform:uppercase; }
+.balance-hero .bl-amount {
+  font-family:'Fraunces',serif; font-size:38px; font-weight:900;
+  margin:6px 0 2px; position:relative;
+}
+.balance-hero .bl-sub { font-size:13px; color:var(--text-muted); }
+.balance-positive { color:var(--accent); }
+.balance-negative { color:var(--red); }
+.balance-zero { color:var(--text-muted); }
+
+/* Quick Stats */
+.quick-stats { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:14px; }
+.qs-box {
+  background:var(--bg-card); border:1px solid var(--border);
+  border-radius:12px; padding:12px 10px; text-align:center;
+}
+.qs-box .qs-label { font-size:10px; color:var(--text-muted); font-weight:700; text-transform:uppercase; letter-spacing:.8px; }
+.qs-box .qs-value { font-size:16px; font-weight:800; margin-top:4px; }
+
+/* Cards */
+.card {
+  background:var(--bg-card); border:1px solid var(--border);
+  border-radius:var(--radius); padding:16px; margin-bottom:12px;
+}
+.card-label {
+  font-size:11px; font-weight:700; color:var(--text-muted);
+  text-transform:uppercase; letter-spacing:1.2px; margin-bottom:10px;
+}
+
+/* Category bars */
+.cat-row { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+.cat-icon { font-size:18px; width:26px; text-align:center; }
+.cat-info { flex:1; }
+.cat-header { display:flex; justify-content:space-between; margin-bottom:3px; }
+.cat-name { font-size:13px; font-weight:600; }
+.cat-amount { font-size:13px; color:var(--text-secondary); }
+.cat-bar { background:var(--bg-elevated); border-radius:3px; height:5px; overflow:hidden; }
+.cat-bar-fill { height:100%; border-radius:3px; background:linear-gradient(90deg,var(--accent-dim),var(--accent)); transition:width .5s; }
+
+/* Expense Items */
+.exp-item {
+  background:var(--bg-base); border-radius:12px; padding:12px;
+  margin-bottom:8px; display:flex; align-items:center; gap:10px;
+}
+.exp-item .ei-icon { font-size:20px; }
+.exp-item .ei-body { flex:1; min-width:0; }
+.exp-item .ei-desc { font-size:14px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.exp-item .ei-meta { font-size:11px; color:var(--text-muted); margin-top:2px; }
+.exp-item .ei-right { text-align:right; }
+.exp-item .ei-amount { font-size:15px; font-weight:700; color:var(--red); white-space:nowrap; }
+.exp-item .ei-remaining { font-size:10px; color:var(--text-muted); margin-top:2px; }
+.exp-item .ei-photo {
+  width:36px; height:36px; border-radius:8px; object-fit:cover;
+  cursor:pointer; border:1px solid var(--border);
+}
+.exp-item .ei-actions { display:flex; gap:4px; }
+.exp-item .ei-del {
+  background:none; border:none; color:var(--text-muted);
+  cursor:pointer; font-size:14px; padding:4px; opacity:.5;
+}
+.exp-item .ei-del:hover { opacity:1; }
+
+/* Day Separator */
+.day-sep {
+  display:flex; align-items:center; gap:10px; margin:16px 0 10px;
+  font-size:12px; font-weight:700; color:var(--text-secondary);
+}
+.day-sep::after { content:''; flex:1; height:1px; background:var(--border); }
+
+/* Forms */
+.input-group { margin-bottom:14px; }
+.input-group label { display:block; font-size:12px; color:var(--text-secondary); font-weight:600; margin-bottom:4px; }
+.input-group input, .input-group select {
+  width:100%; padding:11px 12px; background:var(--bg-base); border:1px solid var(--border);
+  border-radius:8px; color:var(--text-primary); font-size:14px; font-family:inherit; outline:none;
+}
+.input-group input:focus, .input-group select:focus { border-color:var(--accent); }
+.input-group select { appearance:none; }
+
+.btn {
+  padding:10px 20px; border:none; border-radius:8px;
+  font-size:14px; font-weight:600; cursor:pointer; font-family:inherit; transition:all .15s;
+}
+.btn-primary { background:#0d9668; color:#fff; }
+.btn-primary:active { background:#0a7d56; transform:scale(.97); }
+.btn-secondary { background:var(--bg-elevated); color:var(--text-secondary); }
+.btn-danger { background:#b91c1c; color:#fff; }
+.btn-full { width:100%; }
+.btn-sm { padding:7px 14px; font-size:12px; }
+
+/* Photo upload */
+.photo-upload-area {
+  border:2px dashed var(--border); border-radius:10px; padding:16px;
+  text-align:center; cursor:pointer; transition:border-color .2s; margin-bottom:14px;
+}
+.photo-upload-area:hover { border-color:var(--accent); }
+.photo-upload-area.has-photo { border-color:var(--accent); background:var(--bg-base); }
+.photo-preview { max-width:100%; max-height:150px; border-radius:8px; margin-top:8px; }
+
+/* FAB */
+.fab {
+  position:fixed; bottom:90px; right:max(16px, calc((100vw - 480px)/2 + 16px));
+  width:56px; height:56px; border-radius:50%;
+  background:linear-gradient(135deg, #0d9668, #0aab75);
+  border:none; color:#fff; font-size:28px; cursor:pointer;
+  box-shadow:0 4px 20px rgba(13,150,104,.4);
+  z-index:50; transition:transform .15s;
+  display:flex; align-items:center; justify-content:center;
+}
+.fab:active { transform:scale(.9); }
+
+/* Modal */
+.modal-overlay {
+  position:fixed; inset:0; background:rgba(0,0,0,.78);
+  display:flex; align-items:flex-end; justify-content:center;
+  z-index:999; padding:0; backdrop-filter:blur(4px);
+}
+.modal-box {
+  background:var(--bg-elevated); border:1px solid var(--border);
+  border-radius:20px 20px 0 0; padding:24px 20px 32px; width:100%; max-width:480px;
+  max-height:90vh; overflow-y:auto;
+  animation:slideUp .3s ease;
+}
+@keyframes slideUp { from { transform:translateY(100%); } to { transform:translateY(0); } }
+.modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; }
+.modal-header h3 { font-size:18px; }
+.modal-close { background:none; border:none; color:var(--text-muted); font-size:22px; cursor:pointer; }
+
+/* Image viewer */
+.img-viewer {
+  position:fixed; inset:0; background:rgba(0,0,0,.92);
+  display:flex; align-items:center; justify-content:center;
+  z-index:1000; padding:20px; cursor:pointer;
+}
+.img-viewer img { max-width:100%; max-height:90vh; border-radius:8px; }
+
+/* Tab Bar */
+.tab-bar-wrap {
+  position:fixed; bottom:0; left:0; right:0;
+  padding:6px 12px 14px;
+  background:linear-gradient(transparent, var(--bg-deep) 30%);
+  z-index:100;
+}
+.tab-bar {
+  max-width:480px; margin:0 auto;
+  display:flex; gap:3px;
+  background:var(--bg-base); border:1px solid var(--border);
+  border-radius:14px; padding:4px;
+}
+.tab-btn {
+  flex:1; padding:8px 2px; border:none; border-radius:11px;
+  background:transparent; color:var(--text-muted);
+  font-size:10px; font-weight:600; cursor:pointer;
+  font-family:inherit; transition:all .2s;
+  display:flex; flex-direction:column; align-items:center; gap:1px;
+}
+.tab-btn.active { background:var(--bg-elevated); color:var(--text-primary); }
+.tab-btn .ti { font-size:16px; }
+
+/* Month nav */
+.month-nav { display:flex; align-items:center; justify-content:center; gap:14px; margin-bottom:14px; }
+.month-nav button { background:none; border:none; color:var(--text-muted); font-size:16px; cursor:pointer; padding:4px 8px; }
+.month-nav span { font-size:14px; font-weight:600; min-width:100px; text-align:center; }
+
+/* Settings tags */
+.cat-tag {
+  display:inline-flex; align-items:center; gap:5px;
+  background:var(--bg-elevated); border-radius:8px; padding:5px 10px;
+  font-size:12px; margin:3px;
+}
+.cat-tag .tt { font-size:10px; color:var(--text-muted); }
+.cat-tag .tr { background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:11px; }
+
+.check-label { display:flex; align-items:center; gap:8px; color:var(--text-secondary); font-size:13px; cursor:pointer; margin-bottom:14px; }
+
+/* Tip box */
+.tip-box {
+  background:linear-gradient(135deg,#0a2e1f,var(--bg-card));
+  border:1px solid #134e33; border-radius:var(--radius); padding:16px; margin-top:12px;
+}
+.tip-box .tt { color:var(--accent); font-size:13px; font-weight:700; margin-bottom:6px; }
+.tip-box p { color:#8dd8b8; font-size:13px; line-height:1.6; }
+.tip-box strong { color:#b5f0d5; }
+
+/* Budget rows */
+.budget-row { margin-bottom:14px; padding-bottom:14px; border-bottom:1px solid var(--border); }
+.budget-row:last-child { border:none; margin:0; padding:0; }
+.bh { display:flex; justify-content:space-between; align-items:baseline; }
+.bl { font-size:13px; font-weight:700; }
+.bv { font-size:20px; font-weight:800; }
+.bn { font-size:11px; color:var(--text-muted); margin-top:3px; }
+.bs { display:flex; gap:8px; margin-top:6px; font-size:11px; color:var(--text-secondary); }
+
+/* Ring */
+.ring-wrap { position:relative; display:inline-block; }
+.ring-center { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.ring-pct { font-size:22px; font-weight:800; color:var(--accent); }
+.ring-sub { font-size:10px; color:var(--text-muted); }
+
+.empty { text-align:center; padding:40px 20px; color:var(--text-muted); }
+.empty .ei { font-size:38px; margin-bottom:8px; }
+.empty p { font-size:14px; line-height:1.5; }
+
+.hidden { display:none !important; }
+
+/* Stat boxes for budget */
+.stat-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
+.stat-box { background:var(--bg-base); border-radius:10px; padding:14px; }
+.stat-box .sl { font-size:11px; color:var(--text-muted); font-weight:600; }
+.stat-box .sv { font-size:18px; font-weight:800; margin-top:4px; }
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+  <div class="header">
+    <h1>M & R Finanças 💰</h1>
+    <div class="sub" id="headerSub">Controle financeiro do casal</div>
+  </div>
+  <div class="month-nav hidden" id="monthNav">
+    <button onclick="changeMonth(-1)">◀</button>
+    <span id="monthLabel"></span>
+    <button onclick="changeMonth(1)">▶</button>
+  </div>
+  <div id="content"></div>
+</div>
+
+<!-- FAB -->
+<button class="fab" id="fab" onclick="openAddExpense()">+</button>
+
+<!-- Tab Bar -->
+<div class="tab-bar-wrap"><div class="tab-bar" id="tabBar"></div></div>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+
+<script>
+// ╔══════════════════════════════════════════════════════════════╗
+// ║  🔥 TROQUE PELAS SUAS CREDENCIAIS DO FIREBASE               ║
+// ║  Console: https://console.firebase.google.com                ║
+// ║  1. Crie um projeto novo                                     ║
+// ║  2. Ative Realtime Database + Storage                        ║
+// ║  3. Cole as credenciais abaixo                               ║
+// ╚══════════════════════════════════════════════════════════════╝
+const firebaseConfig = {
+  apiKey: "AIzaSyC8nUzNyxxNasHNo5q9AKwQuivAaRts0fo",
+  authDomain: "mr-financas-7aa17.firebaseapp.com",
+  databaseURL: "https://mr-financas-7aa17-default-rtdb.firebaseio.com",
+  projectId: "mr-financas-7aa17",
+  storageBucket: "mr-financas-7aa17.firebasestorage.app",
+  messagingSenderId: "928608433463",
+  appId: "1:928608433463:web:6140942a6f4320e743d6b2"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+const storage = firebase.storage();
+
+// ─── State ───
+let S = {
+  tab: 'home',
+  month: getMonth(),
+  expenses: [],
+  categories: defaultCats(),
+  config: { name1:'', name2:'', income1:0, income2:0 },
+  goal: { name:'Mudança', target:0, saved:0 },
+};
+
+const MO = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+let photoData = null; // temp for upload
+
+function defaultCats() {
+  return [
+    {id:'aluguel',name:'Aluguel',icon:'🏠',fixed:true},
+    {id:'energia',name:'Energia',icon:'⚡',fixed:true},
+    {id:'agua',name:'Água',icon:'💧',fixed:true},
+    {id:'internet',name:'Internet',icon:'📡',fixed:true},
+    {id:'mercado',name:'Mercado',icon:'🛒',fixed:false},
+    {id:'gas',name:'Gás',icon:'🔥',fixed:true},
+    {id:'transporte',name:'Transporte',icon:'🚗',fixed:false},
+    {id:'lazer',name:'Lazer',icon:'🎮',fixed:false},
+    {id:'saude',name:'Saúde',icon:'💊',fixed:false},
+    {id:'alimentacao',name:'Alimentação fora',icon:'🍔',fixed:false},
+    {id:'roupas',name:'Roupas',icon:'👕',fixed:false},
+    {id:'pets',name:'Pets',icon:'🐾',fixed:false},
+    {id:'assinaturas',name:'Assinaturas',icon:'📺',fixed:true},
+    {id:'padaria',name:'Padaria',icon:'🥖',fixed:false},
+    {id:'farmacia',name:'Farmácia',icon:'💊',fixed:false},
+    {id:'uber',name:'Uber/99',icon:'🚕',fixed:false},
+    {id:'outros',name:'Outros',icon:'📦',fixed:false},
+  ];
+}
+
+function getMonth() { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`; }
+function gid() { return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function fmt(v) { return new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(v); }
+function today() { return new Date().toISOString().slice(0,10); }
+
+// ─── Firebase Sync ───
+function syncFB() {
+  db.ref('mr_financas').on('value', snap => {
+    const d = snap.val();
+    if (!d) return;
+    if (d.expenses) S.expenses = Object.values(d.expenses);
+    if (d.categories) S.categories = Object.values(d.categories);
+    if (d.config) S.config = d.config;
+    if (d.goal) S.goal = d.goal;
+    render();
+  });
+}
+
+function saveFB() {
+  const eo={}, co={};
+  S.expenses.forEach(e => { eo[e.id]=e; });
+  S.categories.forEach(c => { co[c.id]=c; });
+  db.ref('mr_financas').set({ expenses:eo, categories:co, config:S.config, goal:S.goal });
+}
+
+async function uploadPhoto(file) {
+  const name = `receipts/${gid()}_${file.name}`;
+  const ref = storage.ref(name);
+  await ref.put(file);
+  return await ref.getDownloadURL();
+}
+
+// ─── Helpers ───
+function getMonthExpenses(m) { return S.expenses.filter(e=>e.month===m); }
+function getFixedTotal(exps) {
+  return exps.filter(e => { const c=S.categories.find(x=>x.id===e.categoryId); return c?.fixed; }).reduce((s,e)=>s+e.amount,0);
+}
+function getTotalIncome() { return (S.config.income1||0)+(S.config.income2||0); }
+function getAvailableBudget() {
+  const income = getTotalIncome();
+  const m = getMonth();
+  const fixed = getFixedTotal(getMonthExpenses(m));
+  return income - fixed;
+}
+function getVariableSpent(m) {
+  const exps = getMonthExpenses(m);
+  const fixed = getFixedTotal(exps);
+  return exps.reduce((s,e)=>s+e.amount,0) - fixed;
+}
+function getRemaining() {
+  return getAvailableBudget() - getVariableSpent(getMonth());
+}
+
+// ─── Tabs ───
+const tabs = [
+  {id:'home',label:'Saldo',icon:'💰'},
+  {id:'expenses',label:'Gastos',icon:'🧾'},
+  {id:'budget',label:'Cálculo',icon:'🧮'},
+  {id:'goal',label:'Meta',icon:'🎯'},
+  {id:'settings',label:'Config',icon:'⚙️'},
+];
+
+function renderTabs() {
+  document.getElementById('tabBar').innerHTML = tabs.map(t =>
+    `<button class="tab-btn ${S.tab===t.id?'active':''}" onclick="go('${t.id}')">
+      <span class="ti">${t.icon}</span>${t.label}</button>`
+  ).join('');
+}
+
+function go(id) { S.tab=id; render(); }
+
+function changeMonth(d) {
+  const [y,m]=S.month.split('-').map(Number);
+  const dt=new Date(y,m-1+d);
+  S.month=`${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}`;
+  render();
+}
+
+// ─── Render ───
+function render() {
+  const mn=document.getElementById('monthNav');
+  mn.classList.toggle('hidden', S.tab!=='expenses');
+  if (S.tab==='expenses') {
+    const [y,m]=S.month.split('-').map(Number);
+    document.getElementById('monthLabel').textContent=`${MO[m-1]} ${y}`;
+  }
+
+  // FAB visibility
+  document.getElementById('fab').classList.toggle('hidden', S.tab==='settings' || S.tab==='budget');
+
+  document.getElementById('headerSub').textContent =
+    (S.config.name1&&S.config.name2) ? `${S.config.name1} & ${S.config.name2}` : 'Controle financeiro do casal';
+
+  renderTabs();
+  const c = document.getElementById('content');
+  switch(S.tab) {
+    case 'home': c.innerHTML = renderHome(); break;
+    case 'expenses': c.innerHTML = renderExpenses(); break;
+    case 'budget': c.innerHTML = renderBudget(); break;
+    case 'goal': c.innerHTML = renderGoal(); break;
+    case 'settings': c.innerHTML = renderSettings(); break;
+  }
+}
+
+// ─── HOME (Saldo vivo) ───
+function renderHome() {
+  const m = getMonth();
+  const income = getTotalIncome();
+  const mExp = getMonthExpenses(m);
+  const totalSpent = mExp.reduce((s,e)=>s+e.amount,0);
+  const fixedTotal = getFixedTotal(mExp);
+  const available = income - fixedTotal; // budget after fixed
+  const variableSpent = totalSpent - fixedTotal;
+  const remaining = available - variableSpent;
+  const todayStr = today();
+  const todayExp = mExp.filter(e => e.date === todayStr);
+  const todayTotal = todayExp.reduce((s,e)=>s+e.amount,0);
+
+  const bClass = remaining > 0 ? 'balance-positive' : remaining < 0 ? 'balance-negative' : 'balance-zero';
+
+  // By category this month
+  const byCat={};
+  mExp.forEach(e=>{ byCat[e.categoryId]=(byCat[e.categoryId]||0)+e.amount; });
+  const topCats = Object.entries(byCat).sort((a,b)=>b[1]-a[1]).slice(0,5);
+
+  const mn = MO[new Date().getMonth()];
+
+  let h = `
+    <div class="balance-hero">
+      <div class="bl-label">Saldo disponível — ${mn}</div>
+      <div class="bl-amount ${bClass}">${income > 0 ? fmt(remaining) : 'R$ --'}</div>
+      <div class="bl-sub">${income > 0 ? `de ${fmt(available)} após despesas fixas` : 'Configure salários em Cálculo'}</div>
+    </div>
+
+    <div class="quick-stats">
+      <div class="qs-box">
+        <div class="qs-label">Hoje</div>
+        <div class="qs-value" style="color:var(--red)">${todayTotal>0?'-'+fmt(todayTotal):'—'}</div>
+      </div>
+      <div class="qs-box">
+        <div class="qs-label">Mês</div>
+        <div class="qs-value" style="color:var(--amber)">${fmt(totalSpent)}</div>
+      </div>
+      <div class="qs-box">
+        <div class="qs-label">Fixos</div>
+        <div class="qs-value">${fmt(fixedTotal)}</div>
+      </div>
+    </div>`;
+
+  // Today's expenses
+  if (todayExp.length > 0) {
+    h += `<div class="card"><div class="card-label">Gastos de Hoje</div>`;
+    let runBal = remaining + variableSpent; // start of day approx
+    // recalc running for today only
+    const todaySorted = [...todayExp].sort((a,b) => a.createdAt - b.createdAt);
+    const preTodayVar = mExp.filter(e=>e.date!==todayStr).filter(e=>{
+      const c=S.categories.find(x=>x.id===e.categoryId); return !c?.fixed;
+    }).reduce((s,e)=>s+e.amount,0);
+    let runningAfter = available - preTodayVar;
+
+    todaySorted.forEach(e => {
+      runningAfter -= e.amount;
+      const cat = S.categories.find(c=>c.id===e.categoryId)||{icon:'📦',name:'?'};
+      h += `
+        <div class="exp-item">
+          <span class="ei-icon">${cat.icon}</span>
+          <div class="ei-body">
+            <div class="ei-desc">${e.desc}</div>
+            <div class="ei-meta">${cat.name} · ${formatTime(e.createdAt)}</div>
+          </div>
+          ${e.photoURL ? `<img class="ei-photo" src="${e.photoURL}" onclick="viewPhoto('${e.photoURL}')">` : ''}
+          <div class="ei-right">
+            <div class="ei-amount">-${fmt(e.amount)}</div>
+            <div class="ei-remaining">Resta: ${fmt(runningAfter)}</div>
+          </div>
+        </div>`;
+    });
+    h += `</div>`;
+  }
+
+  // Top cats
+  if (topCats.length > 0) {
+    h += `<div class="card"><div class="card-label">Maiores Gastos — ${mn}</div>`;
+    topCats.forEach(([cid,amt]) => {
+      const cat=S.categories.find(c=>c.id===cid)||{icon:'📦',name:cid};
+      const pct = totalSpent>0?(amt/totalSpent)*100:0;
+      h += `
+        <div class="cat-row">
+          <span class="cat-icon">${cat.icon}</span>
+          <div class="cat-info">
+            <div class="cat-header"><span class="cat-name">${cat.name}</span><span class="cat-amount">${fmt(amt)}</span></div>
+            <div class="cat-bar"><div class="cat-bar-fill" style="width:${pct}%"></div></div>
+          </div>
+        </div>`;
+    });
+    h += `</div>`;
+  }
+
+  if (income===0) {
+    h += `<div class="empty"><div class="ei">🧮</div><p>Vá em <strong>Cálculo</strong> e configure os salários pra ver seu saldo disponível em tempo real.</p></div>`;
+  }
+
+  return h;
+}
+
+function formatTime(ts) {
+  const d = new Date(ts);
+  return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+}
+
+// ─── EXPENSES (full list by month) ───
+function renderExpenses() {
+  const mExp = getMonthExpenses(S.month).sort((a,b) => b.createdAt - a.createdAt);
+
+  let h = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+    <h3 style="font-size:18px">Extrato</h3>
+    <span style="font-size:14px;font-weight:700;color:var(--text-secondary)">${fmt(mExp.reduce((s,e)=>s+e.amount,0))}</span>
+  </div>`;
+
+  if (mExp.length===0) {
+    return h + `<div class="empty"><div class="ei">🧾</div><p>Sem gastos nesse mês.</p></div>`;
+  }
+
+  // Group by date
+  const byDate = {};
+  mExp.forEach(e => {
+    const d = e.date || 'sem-data';
+    if (!byDate[d]) byDate[d]=[];
+    byDate[d].push(e);
+  });
+
+  // Calculate running balance
+  const income = getTotalIncome();
+  const fixed = getFixedTotal(mExp);
+  const avail = income - fixed;
+  const allSorted = [...mExp].sort((a,b) => a.createdAt - b.createdAt);
+  const runMap = {};
+  let run = avail;
+  allSorted.forEach(e => {
+    const c = S.categories.find(x=>x.id===e.categoryId);
+    if (!c?.fixed) run -= e.amount;
+    runMap[e.id] = run;
+  });
+
+  Object.entries(byDate).sort((a,b)=>b[0].localeCompare(a[0])).forEach(([date, exps]) => {
+    const dayTotal = exps.reduce((s,e)=>s+e.amount,0);
+    const [y,m,d] = date.split('-');
+    const label = date===today() ? 'Hoje' : date==='sem-data' ? 'Sem data' : `${d}/${m}`;
+    h += `<div class="day-sep">${label} · -${fmt(dayTotal)}</div>`;
+
+    exps.forEach(e => {
+      const cat=S.categories.find(c=>c.id===e.categoryId)||{icon:'📦',name:'?'};
+      const pColor = e.paidBy==='person1'?'var(--blue)':e.paidBy==='person2'?'var(--purple)':'var(--accent)';
+      const pName = e.paidBy==='person1'?(S.config.name1||'P1'):e.paidBy==='person2'?(S.config.name2||'P2'):'Div';
+
+      h += `
+        <div class="exp-item">
+          <span class="ei-icon">${cat.icon}</span>
+          <div class="ei-body">
+            <div class="ei-desc">${e.desc}</div>
+            <div class="ei-meta">${cat.name} · <span style="color:${pColor}">${pName}</span> · ${formatTime(e.createdAt)}</div>
+          </div>
+          ${e.photoURL ? `<img class="ei-photo" src="${e.photoURL}" onclick="viewPhoto('${e.photoURL}')">` : ''}
+          <div class="ei-right">
+            <div class="ei-amount">-${fmt(e.amount)}</div>
+            <div class="ei-remaining">${income>0 ? fmt(runMap[e.id]||0) : ''}</div>
+          </div>
+          <button class="ei-del" onclick="delExp('${e.id}')">🗑</button>
+        </div>`;
+    });
+  });
+
+  return h;
+}
+
+function delExp(id) { S.expenses=S.expenses.filter(e=>e.id!==id); saveFB(); render(); }
+
+// ─── ADD EXPENSE MODAL ───
+function openAddExpense() {
+  photoData = null;
+  const catOpts = S.categories.map(c=>`<option value="${c.id}">${c.icon} ${c.name}</option>`).join('');
+
+  showModal('Novo Gasto', `
+    <div class="input-group">
+      <label>Categoria</label>
+      <select id="mCat">${catOpts}</select>
+    </div>
+    <div class="input-group">
+      <label>Descrição</label>
+      <input id="mDesc" placeholder="Ex: Pão e café na padaria">
+    </div>
+    <div class="input-group">
+      <label>Valor (R$)</label>
+      <input id="mAmt" inputmode="decimal" placeholder="0,00" style="font-size:20px;font-weight:700">
+    </div>
+    <div class="input-group">
+      <label>Quem pagou</label>
+      <select id="mPaid">
+        <option value="person1">${S.config.name1||'Pessoa 1'}</option>
+        <option value="person2">${S.config.name2||'Pessoa 2'}</option>
+        <option value="shared">Dividido</option>
+      </select>
+    </div>
+
+    <div class="photo-upload-area" id="photoArea" onclick="document.getElementById('photoInput').click()">
+      <div id="photoPlaceholder">📷 Tirar foto / anexar comprovante<br><span style="font-size:11px;color:var(--text-muted)">Opcional — toque para adicionar</span></div>
+      <input type="file" id="photoInput" accept="image/*" capture="environment" style="display:none" onchange="handlePhoto(this)">
+    </div>
+
+    <button class="btn btn-primary btn-full" onclick="addExp()" style="font-size:16px;padding:14px">
+      Registrar Gasto
+    </button>
+  `);
+
+  // Focus amount
+  setTimeout(() => document.getElementById('mAmt')?.focus(), 350);
+}
+
+function handlePhoto(input) {
+  const file = input.files[0];
+  if (!file) return;
+  photoData = file;
+  const area = document.getElementById('photoArea');
+  area.classList.add('has-photo');
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    document.getElementById('photoPlaceholder').innerHTML =
+      `<img class="photo-preview" src="${e.target.result}"><br><span style="font-size:11px;color:var(--accent)">✓ Foto adicionada</span>`;
+  };
+  reader.readAsDataURL(file);
+}
+
+async function addExp() {
+  const cat = document.getElementById('mCat').value;
+  const desc = document.getElementById('mDesc').value;
+  const amt = parseFloat(document.getElementById('mAmt').value.replace(',','.'));
+  const paid = document.getElementById('mPaid').value;
+  if (!amt || isNaN(amt)) return;
+
+  const catObj = S.categories.find(c=>c.id===cat);
+  let photoURL = '';
+
+  // Show loading state
+  const btn = document.querySelector('.modal-box .btn-primary');
+  const origText = btn.textContent;
+  btn.textContent = photoData ? 'Enviando foto...' : 'Salvando...';
+  btn.disabled = true;
+
+  try {
+    if (photoData) {
+      photoURL = await uploadPhoto(photoData);
+    }
+  } catch(e) {
+    console.error('Photo upload failed:', e);
+    // continue without photo
+  }
+
+  S.expenses.push({
+    id: gid(),
+    desc: desc || catObj?.name || 'Gasto',
+    amount: amt,
+    categoryId: cat,
+    paidBy: paid,
+    month: getMonth(),
+    date: today(),
+    createdAt: Date.now(),
+    photoURL,
+  });
+
+  photoData = null;
+  saveFB();
+  closeModal();
+  render();
+}
+
+// ─── BUDGET ───
+function renderBudget() {
+  const income = getTotalIncome();
+  const m = getMonth();
+  const mExp = getMonthExpenses(m);
+  const totalSpent = mExp.reduce((s,e)=>s+e.amount,0);
+
+  let h = `
+    <h3 style="font-size:18px;margin-bottom:14px">Orçamento Mensal</h3>
+    <div class="card">
+      <div class="card-label">Salários</div>
+      <div class="input-group">
+        <label>${S.config.name1||'Pessoa 1'} — Salário líquido</label>
+        <input inputmode="decimal" placeholder="0,00" value="${S.config.income1||''}"
+          onchange="updIncome(1,this.value)">
+      </div>
+      <div class="input-group">
+        <label>${S.config.name2||'Pessoa 2'} — Salário líquido</label>
+        <input inputmode="decimal" placeholder="0,00" value="${S.config.income2||''}"
+          onchange="updIncome(2,this.value)">
+      </div>
+    </div>`;
+
+  if (income > 0) {
+    const s1 = (S.config.income1||0)/income;
+    const s2 = 1-s1;
+    const rent = income*0.3;
+    const variable = income*0.5;
+    const savings = income*0.2;
+    const fixed = getFixedTotal(mExp);
+    const avail = income - fixed;
+    const varSpent = totalSpent - fixed;
+    const remaining = avail - varSpent;
+
+    h += `
+    <div class="card">
+      <div class="card-label">Renda Total</div>
+      <div style="font-size:28px;font-weight:900;color:var(--accent)">${fmt(income)}</div>
+      <div style="font-size:12px;color:var(--text-muted);margin-top:4px">
+        ${S.config.name1||'P1'} (${(s1*100).toFixed(0)}%) · ${S.config.name2||'P2'} (${(s2*100).toFixed(0)}%)
+      </div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-box">
+        <div class="sl">Despesas Fixas</div>
+        <div class="sv" style="color:var(--amber)">${fmt(fixed)}</div>
+      </div>
+      <div class="stat-box">
+        <div class="sl">Disponível p/ Gastar</div>
+        <div class="sv" style="color:var(--accent)">${fmt(avail)}</div>
+      </div>
+      <div class="stat-box">
+        <div class="sl">Já Gastou (variável)</div>
+        <div class="sv" style="color:var(--red)">${fmt(varSpent)}</div>
+      </div>
+      <div class="stat-box">
+        <div class="sl">Saldo Restante</div>
+        <div class="sv" style="color:${remaining>=0?'var(--accent)':'var(--red)'}">${fmt(remaining)}</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Sugestão — Regra 50/30/20</div>
+      <div class="budget-row">
+        <div class="bh"><span class="bl" style="color:var(--amber)">🏠 Aluguel (30%)</span><span class="bv">${fmt(rent)}</span></div>
+        <div class="bn">Teto recomendado de aluguel</div>
+        <div class="bs"><span style="color:var(--blue)">${S.config.name1||'P1'}: ${fmt(rent*s1)}</span><span>·</span><span style="color:var(--purple)">${S.config.name2||'P2'}: ${fmt(rent*s2)}</span></div>
+      </div>
+      <div class="budget-row">
+        <div class="bh"><span class="bl" style="color:var(--blue)">🛒 Variáveis (50%)</span><span class="bv">${fmt(variable)}</span></div>
+        <div class="bn">Mercado, transporte, lazer</div>
+        <div class="bs"><span style="color:var(--blue)">${S.config.name1||'P1'}: ${fmt(variable*s1)}</span><span>·</span><span style="color:var(--purple)">${S.config.name2||'P2'}: ${fmt(variable*s2)}</span></div>
+      </div>
+      <div class="budget-row">
+        <div class="bh"><span class="bl" style="color:var(--accent)">💰 Economia (20%)</span><span class="bv">${fmt(savings)}</span></div>
+        <div class="bn">Poupança e investimentos</div>
+        <div class="bs"><span style="color:var(--blue)">${S.config.name1||'P1'}: ${fmt(savings*s1)}</span><span>·</span><span style="color:var(--purple)">${S.config.name2||'P2'}: ${fmt(savings*s2)}</span></div>
+      </div>
+    </div>
+
+    <div class="tip-box">
+      <div class="tt">💡 Resumo</div>
+      <p>Aluguel até <strong>${fmt(rent)}</strong>. Sobram <strong>${fmt(variable)}</strong> pra viver e <strong>${fmt(savings)}</strong>/mês pra guardar.
+      ${totalSpent>0?'<br>Esse mês: <strong>'+fmt(totalSpent)+'</strong> gastos no total.':''}</p>
+    </div>`;
+  }
+  return h;
+}
+
+function updIncome(p,v) {
+  const n=parseFloat(v.replace(',','.'))||0;
+  if(p===1) S.config.income1=n; else S.config.income2=n;
+  saveFB(); render();
+}
+
+// ─── GOAL ───
+function renderGoal() {
+  const pct = S.goal.target>0?Math.min((S.goal.saved/S.goal.target)*100,100):0;
+  const falta = Math.max(0, S.goal.target-S.goal.saved);
+  const r = 65, circ=2*Math.PI*r;
+  const off = circ-(pct/100)*circ;
+  const col = pct>=100?'var(--amber)':'var(--accent)';
+
+  let h = `
+    <h3 style="font-size:18px;margin-bottom:14px">Meta de Economia</h3>
+    <div class="card">
+      <div class="input-group">
+        <label>Nome da meta</label>
+        <input value="${S.goal.name||''}" placeholder="Ex: Depósito + mudança" onchange="updGoal('name',this.value)">
+      </div>
+      <div class="input-group">
+        <label>Valor necessário (R$)</label>
+        <input inputmode="decimal" value="${S.goal.target||''}" placeholder="0,00" onchange="updGoal('target',this.value)">
+      </div>
+    </div>`;
+
+  if (S.goal.target>0) {
+    h += `
+    <div class="card" style="text-align:center">
+      <div class="ring-wrap" style="margin-bottom:14px">
+        <svg width="160" height="160" style="transform:rotate(-90deg)">
+          <circle cx="80" cy="80" r="${r}" fill="none" stroke="var(--bg-elevated)" stroke-width="14"/>
+          <circle cx="80" cy="80" r="${r}" fill="none" stroke="${col}" stroke-width="14"
+            stroke-dasharray="${circ}" stroke-dashoffset="${off}" stroke-linecap="round" style="transition:stroke-dashoffset .8s"/>
+        </svg>
+        <div class="ring-center">
+          <span class="ring-pct" style="font-size:26px;color:${col}">${Math.round(pct)}%</span>
+          <span class="ring-sub">${pct>=100?'🎉 Meta!':'do objetivo'}</span>
+        </div>
+      </div>
+      <div style="font-size:24px;font-weight:800">${fmt(S.goal.saved)}</div>
+      <div style="font-size:13px;color:var(--text-muted)">de ${fmt(S.goal.target)} · faltam ${fmt(falta)}</div>
+    </div>`;
+  }
+
+  h += `
+    <div class="card" style="display:flex;gap:8px;align-items:flex-end">
+      <div class="input-group" style="flex:1;margin:0">
+        <label>Adicionar valor</label>
+        <input id="goalAdd" inputmode="decimal" placeholder="0,00">
+      </div>
+      <button class="btn btn-primary" onclick="addGoal()">+ Guardar</button>
+    </div>`;
+
+  if (S.goal.saved>0) h += `<button class="btn btn-secondary btn-sm" style="margin-top:10px" onclick="rstGoal()">Resetar</button>`;
+  return h;
+}
+
+function updGoal(f,v) {
+  if(f==='target') S.goal.target=parseFloat(v.replace(',','.'))||0;
+  else S.goal[f]=v;
+  saveFB(); render();
+}
+function addGoal() {
+  const v=parseFloat(document.getElementById('goalAdd').value.replace(',','.'))||0;
+  if(!v) return;
+  S.goal.saved+=v; saveFB(); render();
+}
+function rstGoal() { S.goal.saved=0; saveFB(); render(); }
+
+// ─── SETTINGS ───
+function renderSettings() {
+  const defs = defaultCats().map(c=>c.id);
+  let h = `
+    <h3 style="font-size:18px;margin-bottom:14px">Configurações</h3>
+    <div class="card">
+      <div class="card-label">Nomes do Casal</div>
+      <div class="input-group"><label>Nome 1</label><input value="${S.config.name1||''}" placeholder="Seu nome" onchange="updName(1,this.value)"></div>
+      <div class="input-group"><label>Nome 2</label><input value="${S.config.name2||''}" placeholder="Parceiro(a)" onchange="updName(2,this.value)"></div>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <div class="card-label" style="margin:0">Categorias</div>
+        <button class="btn btn-secondary btn-sm" onclick="openAddCat()">+ Nova</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:4px">`;
+  S.categories.forEach(c => {
+    h += `<span class="cat-tag">${c.icon} <span style="color:var(--text-primary)">${c.name}</span>
+      <span class="tt">${c.fixed?'fixo':'var'}</span>
+      ${!defs.includes(c.id)?`<button class="tr" onclick="rmCat('${c.id}')">✕</button>`:''}
+    </span>`;
+  });
+  h += `</div></div>
+    <div class="card" style="border:1px dashed var(--border);text-align:center">
+      <button class="btn btn-danger btn-sm" onclick="resetAll()">🗑 Resetar tudo</button>
+      <p style="font-size:11px;color:var(--text-muted);margin-top:8px">Apaga todos os dados permanentemente</p>
+    </div>`;
+  return h;
+}
+
+function updName(p,v) { if(p===1)S.config.name1=v;else S.config.name2=v; saveFB(); render(); }
+function openAddCat() {
+  showModal('Nova Categoria',`
+    <div class="input-group"><label>Emoji</label><input id="ncI" value="📌" maxlength="4"></div>
+    <div class="input-group"><label>Nome</label><input id="ncN" placeholder="Ex: Farmácia"></div>
+    <label class="check-label"><input type="checkbox" id="ncF"> Gasto fixo</label>
+    <button class="btn btn-primary btn-full" onclick="addCat()">Adicionar</button>
+  `);
+}
+function addCat() {
+  const n=document.getElementById('ncN').value.trim(); if(!n) return;
+  S.categories.push({id:gid(),name:n,icon:document.getElementById('ncI').value||'📌',fixed:document.getElementById('ncF').checked});
+  saveFB(); closeModal(); render();
+}
+function rmCat(id) { S.categories=S.categories.filter(c=>c.id!==id); saveFB(); render(); }
+function resetAll() {
+  if(!confirm('Tem certeza? Apaga TUDO.')) return;
+  S.expenses=[];S.categories=defaultCats();S.config={name1:'',name2:'',income1:0,income2:0};S.goal={name:'Mudança',target:0,saved:0};
+  saveFB(); render();
+}
+
+// ─── Photo Viewer ───
+function viewPhoto(url) {
+  const v = document.createElement('div');
+  v.className='img-viewer';
+  v.onclick=()=>v.remove();
+  v.innerHTML=`<img src="${url}">`;
+  document.body.appendChild(v);
+}
+
+// ─── Modal ───
+function showModal(title, body) {
+  closeModal();
+  const o=document.createElement('div');
+  o.className='modal-overlay';
+  o.onclick=(e)=>{if(e.target===o)closeModal();};
+  o.innerHTML=`<div class="modal-box">
+    <div class="modal-header"><h3>${title}</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+    ${body}
+  </div>`;
+  document.body.appendChild(o);
+}
+function closeModal() { document.querySelector('.modal-overlay')?.remove(); }
+
+// ─── Boot ───
+syncFB();
+render();
+</script>
+</body>
+</html>
